@@ -1,32 +1,40 @@
-# 🕸️ GraphRAG Enterprise
+# GraphRAG Study
 
-> 📚 **Study project · simulated data.** Built to explore the architecture and trade-offs; figures shown come from simulated scenarios, not from client results. Live demo: https://jhondados.github.io/portfolio/demos/graphrag-enterprise/
+A sketch of the "global search" idea in GraphRAG: split a graph into communities, ask the model about each one and combine the partial answers.
 
-[![GraphRAG](https://img.shields.io/badge/GraphRAG-Microsoft-blue)](.) [![Neo4j](https://img.shields.io/badge/Neo4j-5.x-green)](.) [![Accuracy](https://img.shields.io/badge/Answer%20Quality-%2B40%25-brightgreen)](.)
+> **Status:** study project. It does not come from client work, and it has no production results.
 
-> Implementation of **Microsoft GraphRAG** for enterprise knowledge bases. Combines graph-based community detection with vector search achieving **40% better answer quality** on multi-hop questions vs naive RAG.
+**[GraphRAG: answers that connect documents](https://jhondados.github.io/portfolio/demos/graphrag-enterprise/)**
 
-## 🏆 Results
-- **40% better** answer quality on multi-hop reasoning (vs vector RAG)
-- Entities and relations auto-extracted from unstructured documents
-- Global search: answers questions spanning entire document corpus
-- Local search: precise answers from relevant document communities
+The demo runs in the browser. It is a separate implementation in the portfolio repository, with its own method and limits.
 
-## 🏗️ Architecture
-```
-Documents → LLM Entity Extraction → Graph Construction (Neo4j)
-     → Community Detection (Leiden) → Community Summaries
-     → Global Search (map-reduce) + Local Search (vector+graph)
-```
+## What is in the repository
 
-## ✨ Stack
-`Microsoft GraphRAG` `Neo4j 5` `LangChain` `Vertex AI Gemini` `Python 3.12` `Docker`
+- `graphrag/pipeline.py`: community detection with the Leiden algorithm, one question per community and a final synthesis.
 
-```python
-from graphrag_enterprise import GraphRAGPipeline
+## Known limits
 
-pipeline = GraphRAGPipeline(neo4j_uri="bolt://localhost:7687")
-pipeline.ingest_documents("./knowledge_base/")
-answer = pipeline.query("What are the relationships between our products and competitors?",
-                        search_type="global")  # spans entire graph
-```
+- The code is incomplete. It does not extract entities or load documents, so the graph starts empty.
+- It opens a Neo4j connection but does not read from or write to it.
+- The model receives the community identifiers, not summaries of their content.
+- There is no local search.
+- It does not use the Microsoft GraphRAG library. The idea comes from that approach.
+- Answer quality was not measured or compared with vector search.
+- The Neo4j user and password are placeholders in the code. Move them to environment variables before use.
+- The code names a Gemini 1.5 model. Check which models are available before you run it.
+- There are no automated tests.
+
+## Next steps
+
+- [ ] Load documents and extract entities and relations.
+- [ ] Write a summary for each community.
+- [ ] Read the credentials from environment variables.
+- [ ] Compare the answers with vector search on the same questions.
+
+## License
+
+[MIT](LICENSE)
+
+---
+
+Jhon Martinez · [LinkedIn](https://www.linkedin.com/in/jhon-e-martinez/) · [Portfolio](https://jhondados.github.io/portfolio/)
